@@ -9,6 +9,8 @@ import {
   listPending, listHistory, committed, occurrencesBetween, RECURRENCES,
   markPaid, skipPayment, deletePayment
 } from '../lib/payments.js'
+import { listCircles, collapseCircles } from '../lib/circles.js'
+import TurnNotice from '../components/TurnNotice.jsx'
 import PaymentForm from '../components/PaymentForm.jsx'
 import DebtPayForm from '../components/DebtPayForm.jsx'
 import Icon from '../components/Icon.jsx'
@@ -22,7 +24,8 @@ const FILTROS = [
   { value: 'todos', label: 'Todos' },
   { value: 'deudas', label: 'Préstamos y tarjetas' },
   { value: 'fijos', label: 'Gastos fijos' },
-  { value: 'ahorro', label: 'Ahorro' }
+  { value: 'ahorro', label: 'Ahorro' },
+  { value: 'cuchumbo', label: 'Cuchumbo' }
 ]
 
 // Próxima fecha con ese día del mes (para programar cuotas de un préstamo).
@@ -48,6 +51,7 @@ export default function Payments() {
   const [pendientes, setPendientes] = useState([])
   const [historial, setHistorial] = useState([])
   const [accounts, setAccounts] = useState([])
+  const [circles, setCircles] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
@@ -60,10 +64,10 @@ export default function Payments() {
   async function load() {
     setLoading(true); setError('')
     try {
-      const [p, h, a] = await Promise.all([
-        listPending(), listHistory(), listAccounts()
+      const [p, h, a, c] = await Promise.all([
+        listPending(), listHistory(), listAccounts(), listCircles().catch(() => null)
       ])
-      setPendientes(p); setHistorial(h); setAccounts(a)
+      setPendientes(p); setHistorial(h); setAccounts(a); setCircles(c)
     } catch (e) {
       setError(e.message)
     }
@@ -87,6 +91,7 @@ export default function Payments() {
 
   const cuentaDe = (id) => accounts.find(a => a.id === id)
   const tipoDe = (p) => {
+    if (p.circle_id) return 'cuchumbo'
     const t = cuentaDe(p.target_account_id)
     if (t && esDeuda(t.type)) return 'deudas'
     if (t) return 'ahorro'
@@ -153,7 +158,7 @@ export default function Payments() {
     { titulo: 'Próximos 30 días', items: [] },
     { titulo: 'Más adelante', items: [] }
   ]
-  for (const p of filtrados) {
+  for (const p of collapseCircles(filtrados)) {
     const d = daysUntil(p.due_date)
     grupos[d < 0 ? 0 : d <= 7 ? 1 : d <= 30 ? 2 : 3].items.push(p)
   }
@@ -204,6 +209,8 @@ export default function Payments() {
       <button className="btn btn-primary btn-block" onClick={() => setEditing('new')}>
         <Icon name="plus" size={18} /> Programar pago
       </button>
+
+      <TurnNotice circles={circles} />
 
       <div className="seg">
         <button className={vista === 'lista' ? 'on' : ''} onClick={() => setVista('lista')}>Lista</button>
@@ -451,7 +458,7 @@ function PendingRow({ payment: p, destino, onPay, onEdit, onSkip, onDelete }) {
   )
 }
 
-function PayDialog({ payment: p, accounts, onDone, onCancel }) {
+export function PayDialog({ payment: p, accounts, onDone, onCancel }) {
   const [accountId, setAccountId] = useState(p.account_id ?? accounts[0]?.id ?? '')
   const [amount, setAmount] = useState(String(p.amount))
   const [paidOn, setPaidOn] = useState(todayISO())

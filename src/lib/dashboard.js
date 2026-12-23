@@ -1,6 +1,7 @@
 import { listAccounts, esLiquida, esDeuda } from './accounts.js'
 import { listTransactions, listTotalsRange, monthTotals } from './transactions.js'
 import { listPending, committed } from './payments.js'
+import { listCircles, collapseCircles } from './circles.js'
 import { listCategories } from './categories.js'
 import { todayISO, addMonthsISO, monthBounds, daysInMonth } from './format.js'
 
@@ -12,12 +13,13 @@ export async function loadDashboard() {
   const mesActual = hoy.slice(0, 7) + '-01'
   const inicioTendencia = addMonthsISO(mesActual, -5)
 
-  const [cuentas, movimientos, pendientes, categorias, rango] = await Promise.all([
+  const [cuentas, movimientos, pendientes, categorias, rango, cuchumbos] = await Promise.all([
     listAccounts(),
     listTransactions({ month: mesActual }),
     listPending(),
     listCategories('egreso').catch(() => []),
-    listTotalsRange(inicioTendencia, monthBounds(mesActual).to).catch(() => [])
+    listTotalsRange(inicioTendencia, monthBounds(mesActual).to).catch(() => []),
+    listCircles().catch(() => null)
   ])
 
   const suma = (lista) => lista.reduce((s, c) => s + Number(c.balance), 0)
@@ -61,7 +63,8 @@ export async function loadDashboard() {
     diaHoy,
     diasMes,
     tendencia,
-    proximos: pendientes.slice(0, 5),
+    cuchumbos,
+    proximos: collapseCircles(pendientes).slice(0, 5),
     porCategoria: agruparPorCategoria(movimientos, categorias),
     tarjetas: cuentas.filter(c => esDeuda(c.type) && Number(c.balance) < 0),
     sinCuentas: cuentas.length === 0

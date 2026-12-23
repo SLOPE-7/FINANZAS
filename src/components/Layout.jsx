@@ -17,6 +17,7 @@ const TITULOS = {
   '/cuentas': 'Cuentas',
   '/recibo': 'Recibo',
   '/ajustes': 'Categorías',
+  '/cuchumbo': 'Cuchumbo',
   '/mas': 'Más'
 }
 

@@ -4,8 +4,7 @@ import { todayISO, parseAmount, addDaysISO, addMonthsISO } from './format.js'
 // Con dos claves foráneas hacia accounts hay que nombrarlas
 // explícitamente o PostgREST no sabe cuál usar.
 const SELECT = `
-  id, name, amount, due_date, recurrence, status, notify,
-  account_id, category_id, target_account_id,
+  *,
   account:accounts!scheduled_payments_account_id_fkey (id, name, emoji),
   target:accounts!scheduled_payments_target_account_id_fkey (id, name, emoji, type),
   category:categories (id, name, emoji, color)

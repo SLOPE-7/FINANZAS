@@ -2,7 +2,7 @@ import { supabase } from './supabase.js'
 import { downloadFile } from './transactions.js'
 import { todayISO } from './format.js'
 
-const TABLAS = ['accounts', 'categories', 'transactions', 'scheduled_payments']
+const TABLAS = ['accounts', 'categories', 'transactions', 'scheduled_payments', 'savings_circles']
 
 // Descarga todas las tablas del usuario (Supabase solo devuelve sus
 // propias filas) en un archivo JSON. Pagina de 1000 en 1000.
@@ -12,6 +12,8 @@ export async function downloadBackup() {
     const filas = []
     for (let desde = 0; ; desde += 1000) {
       const { data, error } = await supabase.from(t).select('*').range(desde, desde + 999)
+      // Tabla opcional: puede faltar si no se aplicó su migración.
+      if (error && ['42P01', 'PGRST205'].includes(error.code)) break
       if (error) throw new Error(`${t}: ${error.message}`)
       filas.push(...(data ?? []))
       if (!data || data.length < 1000) break

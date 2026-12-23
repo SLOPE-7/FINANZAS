@@ -19,6 +19,7 @@ Ejecuta en **SQL Editor** los archivos de `migrations/`, en orden:
 1. `20261110_seguridad_vista_saldos.sql`: **recomendado**. Hace que la vista de saldos respete RLS.
 2. `20261110_presupuestos.sql`: activa los presupuestos por categoría.
 3. `20261111_prestamos.sql`: **necesario para préstamos**. Permite el tipo de cuenta `prestamo`.
+4. `20261223_cuchumbos.sql`: **necesario para cuchumbos**. Crea `savings_circles` y enlaza sus aportes.
 
 Todas se pueden ejecutar más de una vez sin problema.
 
