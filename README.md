@@ -18,6 +18,8 @@ Se instala en la pantalla de inicio (PWA).
 - **Préstamos**: al registrarlo, el capital entra a la cuenta elegida y queda la deuda.
   Cada cuota se paga con desglose *capital + intereses + otros cargos* en un solo pago:
   el capital baja la deuda y los intereses cuentan como gasto.
+- **Cuchumbo**: ahorro rotativo. Con las personas, el valor y tu número programa los aportes
+  (gasto) y calcula lo que recibes en tu turno (ingreso). Nunca aparece como deuda.
 - **Más**: recibo en blanco (imagen para WhatsApp), categorías y presupuestos,
   tema claro/oscuro, ocultar cifras, cambiar contraseña.
 

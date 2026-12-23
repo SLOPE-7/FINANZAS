@@ -27,6 +27,14 @@ export default function More({ session }) {
   return (
     <div className="page stack">
       <div className="list">
+        <Link to="/cuchumbo" className="list-item">
+          <span className="avatar">🫙</span>
+          <span className="grow">
+            <span className="line-1">Cuchumbo</span>
+            <span className="line-2">Aportes por turno y lo que te toca recibir</span>
+          </span>
+          <Icon name="chevron" size={18} className="faint" />
+        </Link>
         <Link to="/recibo" className="list-item">
           <span className="avatar"><Icon name="receipt" size={20} /></span>
           <span className="grow">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { money, shortDate, daysUntil } from '../lib/format.js'
 import { loadDashboard } from '../lib/dashboard.js'
+import TurnNotice from '../components/TurnNotice.jsx'
 import TrendChart from '../components/TrendChart.jsx'
 
 export default function Dashboard() {
@@ -96,6 +97,8 @@ export default function Dashboard() {
           )}
         </div>
       </div>
+
+      <TurnNotice circles={d.cuchumbos} />
 
       {d.tendencia.some(m => m.ingresos || m.egresos) && (
         <div className="card">

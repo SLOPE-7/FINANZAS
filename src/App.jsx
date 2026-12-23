@@ -12,6 +12,7 @@ import Transactions from './pages/Transactions.jsx'
 import Payments from './pages/Payments.jsx'
 import Categories from './pages/Categories.jsx'
 import BlankReceipt from './pages/BlankReceipt.jsx'
+import Circles from './pages/Circles.jsx'
 import More from './pages/More.jsx'
 
 export default function App() {
@@ -80,6 +81,7 @@ export default function App() {
             <Route path="/cuentas" element={<Accounts />} />
             <Route path="/recibo" element={<BlankReceipt />} />
             <Route path="/ajustes" element={<Categories />} />
+            <Route path="/cuchumbo" element={<Circles />} />
             <Route path="/mas" element={<More session={session} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
